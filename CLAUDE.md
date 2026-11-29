@@ -4,6 +4,7 @@
 > 상세: [HEALING_GUIDE](doc/operations/HEALING_GUIDE.md), [TEAM_DISCUSSION](doc/operations/TEAM_DISCUSSION.md), [PIPELINE_STATE](doc/reference/PIPELINE_STATE.md), [DIRECTORY](doc/reference/DIRECTORY.md), [SCRIPTS_GUIDE](doc/guides/SCRIPTS_GUIDE.md)
 
 ## 행동 원칙
+- TC를 작성하거나 재작성할 때는 [테스트 설계 기법 적용 기준](doc/guides/TC_DESIGN_RULES.md)을 읽고 케이스의 입력 조건과 기대 결과에 반영한다.
 - 이미 읽은 파일은 재읽기 금지
 - 독립적 도구 호출은 반드시 병렬 실행
 - 완료 보고 시 이미 설명한 내용 반복 금지
