@@ -14,6 +14,7 @@
 | Markdown TC를 직접 작성 | [TC 작성 가이드](guides/TEST_CASE_GUIDE.html) |
 | 스크립트로 QA 파이프라인 사용 | [스크립트 사용 매뉴얼](guides/SCRIPTS_GUIDE.html) |
 | API·상태·프롬프트 구조 확인 | [레퍼런스](#레퍼런스-reference) |
+| 실패 증거로 Jira 이슈 작성 | [Jira 이슈 작성 지침](operations/JIRA_REPORTING_GUIDE.md) |
 | 에이전트 운영·실패 수정·팀 토론 | [운영 지침](#운영-지침-operations) |
 
 ## 사용 매뉴얼: guides

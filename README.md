@@ -179,6 +179,8 @@ source .venv/bin/activate
 <details>
 <summary>Jira 실패 보고 설정</summary>
 
+보고서 양식과 실행 환경·증거 기재 기준은 [Jira 이슈 작성 지침](doc/operations/JIRA_REPORTING_GUIDE.md)을 참고하세요.
+
 Jira 연동은 선택 사항입니다. `config/jira_config.json`에 아래 값을 설정합니다.
 
 ```json
