@@ -334,6 +334,7 @@ python -m pytest tests/unit/core/test_html_guides.py tests/unit/core/test_docume
 | [웹 QA 대시보드 사용자 가이드](doc/guides/USER_GUIDE.html) | 메뉴·실행·리포트·오류 대응 |
 | [TC 스튜디오 사용자 설명서](doc/guides/tc-studio/TC_AUTHORING_USER_GUIDE.html) | 기획 입력·라이브러리·검토·내보내기 |
 | [TC 작성 가이드](doc/guides/TEST_CASE_GUIDE.html) | Markdown 형식·필수 항목·예시 |
+| [웹 테스트 코드 작성·힐링 스킬](.claude/skills/web-tc-implementation/SKILL.md) | 승인된 Steps와 Expected를 Playwright 코드에 반영하고 실패 원인을 판정하는 기준 |
 | [스크립트 사용 매뉴얼](doc/guides/SCRIPTS_GUIDE.html) | 실행 순서·단계별 스크립트 |
 | [API·CLI 레퍼런스](doc/reference/API_REFERENCE.md) | 인자·엔드포인트·요청과 응답 |
 | [복구 지침](doc/operations/HEALING_GUIDE.md) | 실패 진단·자동 복구 기준 |
