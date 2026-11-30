@@ -12,10 +12,10 @@
     {
       "error_type": "Assertion",
       "traceback": "assert position == 'fixed', f'Expected #menu to be fixed, got: {position}'",
-      "diagnosis": "floating_menu의 #menu는 position: absolute (fixed 아님)",
+      "diagnosis": "원본 TC가 고정 배치를 요구하며 화면 준비 후 실제 position은 absolute",
       "before": "assert position == 'fixed'",
-      "after": "expect(page.locator('#menu')).to_be_visible()",
-      "lesson": "CSS position 검증 대신 뷰포트 내 visible 여부로 검증"
+      "after": "assert position == 'fixed'",
+      "lesson": "검증 실패로 기록하고 패치를 멈춘다. 기대 fixed, 실제 absolute와 화면 증거를 남긴다."
     },
     {
       "error_type": "JS평가",
@@ -30,8 +30,8 @@
       "traceback": "TimeoutError: Timeout 30000ms exceeded",
       "diagnosis": "광고 iframe이 요소를 가려 클릭 불가",
       "before": "page.click('#submit-btn')",
-      "after": "page.evaluate(\"document.querySelectorAll('ins.adsbygoogle, iframe[src*=google]').forEach(e => e.remove())\")\npage.click('#submit-btn')",
-      "lesson": "광고가 많은 사이트는 goto 후 반드시 광고 제거"
+      "after": "page.click('#submit-btn')",
+      "lesson": "오버레이가 사용자 클릭을 막는 상황을 기록한다. DOM을 제거하거나 강제 클릭해 통과시키지 않는다."
     },
     {
       "error_type": "Python런타임",

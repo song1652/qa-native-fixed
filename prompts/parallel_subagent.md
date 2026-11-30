@@ -18,6 +18,7 @@ batch_files: {ctx.batch_files}
 ### 공통 참조 파일 (subagent가 직접 읽기 — JSON에 포함되지 않음)
 - lessons_learned: `agents/lessons_learned.md`
 - team_charter: `agents/team_charter.md`
+- 코드 작성 전 필수: `.claude/skills/web-tc-implementation/SKILL.md`과 해당 원본 TC
 - Playwright SKILL: `.claude/skills/playwright-best-practices/SKILL.md`
 - **parallel_plan**: `state/parallel_plan.json` ← **공통 사전 심의 결과 (반드시 읽기)**
 

@@ -350,6 +350,7 @@ def main():
     shared_context_paths = {
         "team_charter": "agents/team_charter.md",
         "lessons_learned": "agents/lessons_learned.md",
+        "skill_tc_implementation": ".claude/skills/web-tc-implementation/SKILL.md",
         "skill_playwright": ".claude/skills/playwright-best-practices/SKILL.md",
         "parallel_plan": "state/parallel_plan.json",  # 사전 심의 결과 (02a_parallel_dialog 실행 후 생성됨)
     }

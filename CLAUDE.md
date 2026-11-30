@@ -4,6 +4,8 @@
 > 상세: [HEALING_GUIDE](doc/operations/HEALING_GUIDE.md), [TEAM_DISCUSSION](doc/operations/TEAM_DISCUSSION.md), [PIPELINE_STATE](doc/reference/PIPELINE_STATE.md), [DIRECTORY](doc/reference/DIRECTORY.md), [SCRIPTS_GUIDE](doc/guides/SCRIPTS_GUIDE.md)
 
 ## 행동 원칙
+
+- 승인된 TC의 테스트 코드를 작성·완성하거나 힐링하기 전에 [웹 Playwright 구현·힐링 스킬](.claude/skills/web-tc-implementation/SKILL.md)과 해당 원본 TC를 읽고 적용한다.
 - TC를 작성하거나 재작성할 때는 [테스트 설계 기법 적용 기준](doc/guides/TC_DESIGN_RULES.md)을 읽고 케이스의 입력 조건과 기대 결과에 반영한다.
 - 이미 읽은 파일은 재읽기 금지
 - 독립적 도구 호출은 반드시 병렬 실행

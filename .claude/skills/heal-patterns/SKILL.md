@@ -6,6 +6,8 @@ origin: qa-native
 
 # Heal Patterns (qa-native)
 
+패치 전 `.claude/skills/web-tc-implementation/SKILL.md`과 원본 TC를 읽는다. 아래 패턴 중 사용자 동작이나 Expected의 의미를 바꾸는 예시는 적용하지 않는다.
+
 ## Sequential Thinking 활용 (힐링 1회차부터 필수)
 
 힐링 진입 즉시, 오류 유형과 관계없이 `mcp__sequential-thinking__sequentialthinking` 도구를 호출해 단계적으로 분석한다.
@@ -32,12 +34,8 @@ origin: qa-native
 Error: strict mode violation: locator('input') resolved to N elements
 ```
 ```python
-# Fix A: .first 추가
-page.locator('input').first.fill('값')
-
-# Fix B: 더 구체적인 셀렉터
-page.locator('input[name="username"]').fill('값')
-page.locator('form#login >> input').first.fill('값')
+# 동일 로그인 폼의 사용자명 입력임을 DOM에서 확인한 경우
+page.locator('form#login input[name="username"]').fill('값')
 ```
 
 ### 2. Timeout / Element Not Found
@@ -89,17 +87,7 @@ page.evaluate("() => document.title")
 ```
 Error: Element is covered by another element
 ```
-```python
-# Fix: goto 직후 광고 제거
-page.goto(url)
-page.wait_for_load_state('networkidle')
-page.evaluate("""
-    document.querySelectorAll(
-        'ins.adsbygoogle, iframe[src*=google], iframe[src*=doubleclick],
-         .popup, .modal, [class*=cookie], [id*=cookie]'
-    ).forEach(e => e.remove())
-""")
-```
+가려진 컨트롤과 오버레이를 화면 증거로 남긴다. 승인된 Steps에 닫기 동작이 있으면 해당 UI를 사용한다. 대상 클릭을 계속 수행할 수 없으면 실행 차단으로 기록한다.
 
 ### 7. Import 오류
 ```

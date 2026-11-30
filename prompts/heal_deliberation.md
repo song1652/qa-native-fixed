@@ -4,7 +4,7 @@
 > `{ctx.*}` 참조는 DELIBERATION_CONTEXT JSON의 해당 키를 의미한다.
 > 오류 유형별 패치 전략: `.claude/skills/heal-patterns/SKILL.md` 참조.
 
-아래 컨텍스트를 바탕으로 실패를 진단하고 코드를 직접 패치하라.
+먼저 `.claude/skills/web-tc-implementation/SKILL.md`과 해당 원본 TC를 읽는다. 검증 실패는 관찰한 증거를 남기고 종료한다. 자동화 문제로 확인된 경우에만 아래 패치 절차를 수행한다.
 
 generated_code: {ctx.generated_code}
 heal_context: {ctx.heal_context}

@@ -567,6 +567,7 @@ def print_heal_batches(batches: list[list[dict]], url: str = "",
             for f in batch
         )
         ctx = {
+            "required_read_before_patch": ".claude/skills/web-tc-implementation/SKILL.md",
             "batch_index": i + 1,
             "batch_total": len(batches),
             "pipeline": pipeline,

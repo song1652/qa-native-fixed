@@ -206,6 +206,7 @@ def main():
         print(f"     {f}")
     print()
     print("[다음] Claude Code가 각 뼈대를 완성합니다.")
+    print("       먼저 .claude/skills/web-tc-implementation/SKILL.md 및 해당 원본 TC를 읽습니다.")
     print("       실제 셀렉터와 assertion을 plan 내용대로 채워넣습니다.")
 
 
