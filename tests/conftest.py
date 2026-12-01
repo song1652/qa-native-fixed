@@ -4,6 +4,9 @@ import pytest
 from pathlib import Path
 from datetime import datetime
 from playwright.sync_api import sync_playwright
+from scripts.smart_finder import install_smart_finder
+
+from scripts.smart_finder_reporting import pytest_runtest_call  # noqa: F401
 
 # 테스트별 콘솔/네트워크 로그를 저장하는 딕셔너리 (test_name → logs)
 _console_logs: dict = {}
@@ -41,6 +44,7 @@ def page(browser_instance, request):
     )
     context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = context.new_page()
+    install_smart_finder(page)
 
     page.on("dialog", lambda dialog: dialog.accept())
     page.on("console", lambda msg: _console_logs[test_name].append({

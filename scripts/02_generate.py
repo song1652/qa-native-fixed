@@ -18,6 +18,8 @@ from _pipeline_registry import Step  # P68: Step 상수 사용 — 문자열 리
 CONFTEST_TEMPLATE = '''import pytest
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from scripts.smart_finder import install_smart_finder
+from scripts.smart_finder_reporting import pytest_runtest_call  # noqa: F401
 
 
 @pytest.fixture(scope="session")
@@ -32,6 +34,7 @@ def browser_instance():
 def page(browser_instance):
     context = browser_instance.new_context()
     page = context.new_page()
+    install_smart_finder(page)
     yield page
     context.close()
 

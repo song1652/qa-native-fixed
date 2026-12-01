@@ -16,7 +16,7 @@ _SCRIPTS_DIR = str(Path(__file__).parent.parent / "scripts")
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from report_html import case_row as _case_row, build_report
+from report_html import case_for_result, case_row as _case_row, build_report
 from _paths import SCREENSHOTS_DIR
 
 try:
@@ -105,6 +105,7 @@ def build_parallel_html(
     skip_messages: dict | None = None,
     quick_mode: bool = False,
     evidence_owner: dict | None = None,
+    finder_counts: dict | None = None,
 ) -> str:
     """그룹별 테스트 결과를 HTML 리포트 문자열로 반환.
 
@@ -119,6 +120,7 @@ def build_parallel_html(
         완성된 HTML 문자열.
     """
     skip_messages = skip_messages or {}
+    finder_counts = finder_counts or {}
     groups = _scan_generated_groups()
     if target_groups:
         groups = {k: v for k, v in groups.items() if k in target_groups}
@@ -140,7 +142,15 @@ def build_parallel_html(
 
         cases = _load_cases_for_group(label)
         rows_html = ""
-        if cases:
+        if finder_counts and group_tests:
+            ordered = sorted(group_tests, key=lambda node: _natural_sort_key(Path(node.split("::")[0])))
+            for idx, nodeid in enumerate(ordered):
+                outcome = group_tests[nodeid]
+                case = dict(case_for_result(cases, nodeid), smart_finder_count=finder_counts.get(nodeid),
+                            skip_reason=skip_messages.get(nodeid, ""))
+                rows_html += _case_row(case, f"{label}_{idx}", outcome,
+                                       artifacts=_get_artifacts(nodeid, outcome, meta_by_name))
+        elif cases:
             for case_idx, case in enumerate(cases):
                 uid = f"{label}_{case_idx}"
                 case_id = case.get("id", "")
@@ -173,7 +183,7 @@ def build_parallel_html(
             for file_idx, f in enumerate(sorted(files, key=_natural_sort_key)):
                 uid = f"{label}_{file_idx}"
                 nodeid_match = next(
-                    (k for k in test_results if f.stem in k), None
+                    (k for k in group_tests if Path(k.split("::")[0]).name == f.name), None
                 )
                 outcome = test_results.get(nodeid_match, "failed") if nodeid_match else "failed"
                 simple_case = {

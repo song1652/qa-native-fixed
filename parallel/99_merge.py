@@ -30,7 +30,7 @@ from _paths import (
 )
 from _constants import MAX_HEAL, PYTEST_NORMAL_EXIT_CODES  # M-2(P119): 단일 소스
 from _pipeline_registry import ParallelStatus, RESETTABLE_PARALLEL_STATUSES  # M-4(P121)
-from result_parser import parse_results, parse_skip_messages, parse_failure_messages
+from result_parser import parse_finder_counts, parse_results, parse_skip_messages, parse_failure_messages
 from structured_log import slog
 from error_policy import classify_error, recovery_for_result, errors_from_report
 from run_results import read_execution_result, write_execution_result
@@ -303,6 +303,7 @@ def main() -> None:
                 test_results, pytest_summary, now,
                 target_groups=args.group,
                 skip_messages=parse_skip_messages(report),
+                finder_counts=parse_finder_counts(report),
                 quick_mode=quick_mode,
                 evidence_owner=report.get("_qa_execution"),
             ),

@@ -4,6 +4,17 @@
 """
 
 
+if __package__:
+    from .smart_finder_reporting import reported_count
+else:
+    from smart_finder_reporting import reported_count
+
+
+def parse_finder_counts(report):
+    return {test["nodeid"]: count for test in report.get("tests", [])
+            if (count := reported_count(test)) is not None}
+
+
 def parse_results(report: dict) -> dict:
     """JSON 리포트 → {nodeid: outcome} 매핑.
 

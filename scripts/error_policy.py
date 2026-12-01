@@ -6,6 +6,7 @@ _COPY = {
     'browser_unavailable': ('브라우저 실행 확인', 'Playwright 브라우저 설치와 실행 환경을 확인한 뒤 다시 시작하세요.', 'check_environment'),
     'session_lost': ('브라우저 세션 연결 끊김', '브라우저 상태와 실행 로그를 확인하고 필요한 세션을 다시 연결하세요.', 'reconnect_browser'),
     'transport': ('통신 연결 오류', '대상 웹사이트와 브라우저 연결을 확인하세요. 완료 여부가 불분명한 동작은 자동 반복하지 않습니다.', 'check_environment'),
+    'popup_blocked': ('팝업으로 실행 차단', '실패 스텝의 팝업과 원래 대상을 확인하세요.', 'inspect_log'),
     'locator': ('요소 확인 필요', '선택한 페이지의 요소와 Locator를 검토하세요.', 'review_locator'),
     'assertion': ('검증 결과 불일치', '실제 웹 결과와 테스트의 기대값을 비교하세요.', 'review_assertion'),
     'configuration': ('실행 설정 확인', '테스트 파일, 실행 옵션과 Playwright 설정을 확인하세요.', 'review_configuration'),
@@ -26,6 +27,8 @@ def classify_error(error, status=None):
         category = 'timeout'
     elif status in ('interrupted', 'cancelled'):
         category = 'interrupted'
+    elif 'popupblockederror' in text:
+        category = 'popup_blocked'
     elif 'assertionerror' in text or re.match(r'^\s*(?:e\s+)?assert\s', text):
         category = 'assertion'
     elif any(token in text for token in (

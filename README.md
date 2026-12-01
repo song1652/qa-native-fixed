@@ -167,6 +167,30 @@ source .venv/bin/activate
 
 </details>
 
+## 스마트파인더
+
+스마트파인더는 웹 테스트 실행 중 막힌 조작을 같은 브라우저 페이지에서 이어가기 위한 기능입니다. 첫 번째 기능은 **등록된 안내 팝업 닫기**입니다. 공통 pytest `page`에서 메인 프레임의 `page.locator(selector)` 또는 `page.get_by_role(...)` 등 `get_by_*`로 수행하는 클릭·입력·초기화·체크와 직접 `page.click/fill/check` 호출에 적용됩니다. 각 TC의 팝업 표시·부재 검증은 원래 DOM을 관찰합니다.
+
+[설정 파일](config/smart_finder.json)의 `popup_rules`에 브라우저에서 확인한 규칙을 등록합니다. 기본 목록은 비어 있습니다. 아래는 예시입니다.
+
+```json
+{
+  "popup_rules": [{
+    "name": "계좌 입력 안내",
+    "origin": "https://qa.example.test",
+    "popup": "#account-tip",
+    "close": "button.dismiss",
+    "blocked_targets": ["#account-number"]
+  }]
+}
+```
+
+`origin`은 스킴·호스트·포트까지 일치해야 합니다. `popup`과 그 내부의 `close`는 CSS 선택자입니다. 대상이 보이면 팝업이 실제 조작 지점을 가리는지 확인합니다. 팝업 때문에 대상이 아직 DOM에 없는 경우에는 `blocked_targets`에 명시한 CSS 선택자로 직접 조회하는 조작만 처리합니다. 목록을 생략하면 실제 가림이 확인된 경우에만 동작합니다. 팝업과 닫기 버튼이 각각 하나일 때 한 번 닫고 원래 조작을 수행합니다. 해제 시도와 결과는 pytest 로그에 남습니다.
+
+결과지에서 닫기를 시도한 TC에는 **스마트파인더 개입**이 표시됩니다. TC 상세의 개입 횟수와 원래 기대결과의 통과·실패를 함께 확인하세요. 개입 횟수 없이 저장된 데이터로 결과지를 생성하면 **기록 없음**으로 표시합니다.
+
+다음 기능도 개입 조건, 사용할 화면 증거, 재개·중단 기준을 기능별로 기록하고 성공 사례와 개입하면 안 되는 사례를 함께 테스트합니다. [힐링 지침](doc/operations/HEALING_GUIDE.md#스마트파인더) · [구현](scripts/smart_finder.py) · [브라우저 회귀 테스트](tests/unit/pipeline/test_smart_finder.py)
+
 ## 운영 정책과 오류 대응
 
 - **실행은 한 작업씩 진행합니다.** 단일·병렬 파이프라인과 빠른 실행의 중복 실행을 서버에서 차단합니다. 메뉴 이동과 브라우저 종료는 실행 취소가 아닙니다.

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테스트 리포트</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root {
+    color-scheme:light;
+    --bg:#F5F6F8;--surface:#FFFFFF;--surface2:#F0F2F5;--log-bg:#F8F9FB;
+    --border:#E2E5EA;--border-input:#8B93A1;
+    --text:#111827;--text2:#4B5563;--text3:#6B7280;
+    --pass:#15803D;--pass-bg:#E6F4EA;--fail:#B91C1C;--fail-bg:#FDECEC;
+    --warn:#92400E;--warn-bg:#FEF3C7;--skip:var(--text3);--skip-bg:var(--surface2);
+    --accent:#1F4FD1;--accent-hover:#163A9C;--accent-bg:#E8EEFC;--on-accent:#FFFFFF;
+    --radius:8px;--radius-sm:6px;--radius-badge:4px;
+    --sans:'IBM Plex Sans KR',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+    --scrim:rgb(17 24 39 / .45);--shadow:0 12px 32px rgb(17 24 39 / .18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);font-size:14px;background:var(--bg);color:var(--text);min-height:100vh}
+  button,a{font:inherit}
+  button:focus-visible,a:focus-visible,[data-toggle]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  a{color:var(--accent)}a:hover{color:var(--accent-hover)}
+  .report-header{background:var(--surface);border-bottom:1px solid var(--border)}
+  .topbar{max-width:1240px;margin:auto;padding:20px 32px;display:flex;align-items:center;gap:16px}
+  .topbar h1{font-size:22px;font-weight:600;line-height:1.4}
+  .report-title{display:flex;align-items:center;gap:10px}
+  .meta{font-size:13px;color:var(--text2);margin-top:6px}
+  .layout{max-width:1240px;margin:auto;padding:24px 32px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+  .sidebar{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
+  .sidebar-logo{padding:0 12px 16px}
+  .logo-text{font-size:15px;font-weight:600}.logo-sub{font-size:12px;color:var(--text3);margin-top:4px}
+  .nav-label{font-size:12px;color:var(--text3);padding:0 12px 6px}
+  .nav-item{font-size:13px;color:var(--text);padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+  .nav-item:hover{background:var(--surface2)}
+  .nav-item.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+  .nav-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .nav-dot.pass{background:var(--pass)}.nav-dot.fail{background:var(--fail)}.nav-dot.warn{background:var(--warn)}
+  .nav-count{margin-left:auto;font-size:12px;color:var(--text3);font-family:var(--mono);white-space:nowrap}
+  .main{min-width:0}
+  .main>.topbar{padding:0 0 20px;align-items:flex-start;flex-wrap:wrap}
+  .sidebar-logo{display:none}
+  .meta{overflow-wrap:anywhere}
+  .finder-badge{font-size:12px;color:#315a87;background:#edf4fb;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.case-right{flex-wrap:wrap}
+  .group-title{overflow-wrap:anywhere}
+  .filter-bar{flex-wrap:wrap;row-gap:8px}
+  .overall-badge,.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--radius-badge);white-space:nowrap}
+  .overall-badge.pass,.badge.pass{background:var(--pass-bg);color:var(--pass)}
+  .overall-badge.fail,.badge.fail{background:var(--fail-bg);color:var(--fail)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  .stat-card{padding:16px 20px;display:flex;flex-direction:column;gap:6px}
+  .stat-card+.stat-card{border-left:1px solid var(--border)}
+  .stat-num{font-size:24px;font-weight:600;line-height:1.4;font-family:var(--mono);order:1}
+  .stat-lbl{font-size:13px;color:var(--text2)}
+  .group-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden}
+  .group-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+  .group-title-wrap{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+  .group-chevron{color:var(--text3);font-size:12px;display:inline-block;transition:transform .15s}
+  .group-chevron.open{transform:rotate(90deg)}
+  .group-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .group-dot.pass{background:var(--pass)}.group-dot.fail{background:var(--fail)}.group-dot.warn{background:var(--warn)}
+  .group-title{font-size:15px;font-weight:600;font-family:var(--mono)}
+  .group-sub{font-size:13px;color:var(--text2)}.group-right{display:flex;align-items:center;gap:8px}
+  .filter-bar{display:flex;align-items:center;padding:10px 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .fbtn{height:32px;padding:0 14px;border:1px solid var(--border);border-right:0;background:var(--surface);color:var(--text2);cursor:pointer;font-size:13px}
+  .fbtn:first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}
+  .fbtn:last-of-type{border-right:1px solid var(--border);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+  .fbtn:hover{background:var(--surface2)}.fbtn.active{background:var(--text);color:var(--on-accent)}
+  .pager{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);font-family:var(--mono)}
+  .pager button{height:32px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);cursor:pointer}
+  .pager button:disabled{color:var(--text3);background:var(--surface2);cursor:default}
+  .pager button:not(:disabled):hover{background:var(--accent-bg);color:var(--accent)}
+  .case-item{border-bottom:1px solid var(--border);cursor:pointer}.case-item:last-child{border-bottom:none}
+  .case-item:hover{background:var(--log-bg)}
+  .case-header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .case-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .case-dot.pass{background:var(--pass)}.case-dot.fail{background:var(--fail)}.case-dot.skip{background:var(--skip)}
+  .case-title{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.5}
+  .case-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .case-status-txt{font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--radius-badge)}
+  .case-status-txt.pass{color:var(--pass);background:var(--pass-bg)}
+  .case-status-txt.fail{color:var(--fail);background:var(--fail-bg)}
+  .case-status-txt.skip{color:var(--skip);background:var(--skip-bg)}
+  .chevron{color:var(--text3);font-size:18px;display:inline-block;transition:transform .15s}.chevron.open{transform:rotate(90deg)}
+  .case-detail{display:none;padding:0 16px 16px 34px}
+  .detail-row{display:flex;gap:16px;margin-top:10px;font-size:13px;line-height:1.6}
+  .detail-label{min-width:90px;font-weight:600;color:var(--text2);flex-shrink:0}
+  .detail-val{color:var(--text2);overflow-wrap:anywhere}
+  .steps-list{padding-left:16px}.steps-list li{margin:3px 0}
+  .empty-msg{padding:16px;font-size:13px;color:var(--text3)}
+  .dur-badge{font-size:12px;color:var(--text3);font-family:var(--mono);white-space:nowrap}
+  .artifact-panel{margin-top:16px;background:var(--log-bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+  .artifact-sub{padding:14px 16px;border-bottom:1px solid var(--border)}.artifact-sub:last-child{border-bottom:none}
+  .artifact-sub-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px}
+  .timing-list{display:flex;flex-direction:column;gap:1px}
+  .timing-row{display:flex;align-items:center;justify-content:space-between;padding:5px 8px}.timing-row:hover{background:var(--surface2)}
+  .timing-name,.timing-ms{font:12px var(--mono);color:var(--text2)}
+  .timing-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:12px}.timing-name.hooks{color:var(--text3)}
+  .screenshot-wrap{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+  .screenshot-thumb{max-width:300px;max-height:220px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:zoom-in}
+  .screenshot-thumb:hover{outline:2px solid var(--accent)}
+  .trace-link{display:inline-flex;align-items:center;font-size:13px;text-decoration:none;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer}
+  .trace-link:hover{background:var(--accent-bg)}
+  .artifact-video{max-width:100%;width:480px;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;margin-bottom:8px;background:var(--text)}
+  .artifact-dl{font-size:13px;text-decoration:none}
+  .lb-overlay{display:none;position:fixed;inset:0;background:var(--scrim);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out}
+  .lb-overlay.open{display:flex}
+  .lb-overlay img{max-width:92vw;max-height:92vh;object-fit:contain;border-radius:var(--radius);box-shadow:var(--shadow)}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr;gap:20px}.sidebar{position:static;max-height:none}.nav-section ul{display:flex;flex-wrap:wrap;gap:4px}.nav-item{border:1px solid var(--border);background:var(--surface)}.nav-item.active{border-color:var(--accent);background:var(--accent-bg)}.nav-count{margin-left:8px}}
+  @media(max-width:800px){.layout{grid-template-columns:1fr;padding:20px}.sidebar{position:static;max-height:none}.topbar{padding:20px}.filter-bar{flex-wrap:wrap;gap:6px}.group-title-wrap{gap:6px}.case-header{gap:8px}.case-detail{padding-left:16px}.detail-row{flex-direction:column;gap:4px}}
+  @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{border-bottom:1px solid var(--border)}.stat-card:nth-child(2n+1){border-left:0}.stat-card:last-child{grid-column:1/-1;border-left:0;border-bottom:0}}
+  @media(max-width:480px){.layout,.topbar{padding:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:12px}.case-header{flex-wrap:wrap}.case-title{min-width:calc(100% - 20px)}.case-right{margin-left:18px}.filter-bar{padding:10px 12px}.fbtn{padding:0 10px}.group-header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="report-header">
+  <div class="topbar">
+    <div>
+      <div class="report-title"><h1>테스트 리포트</h1><div class="overall-badge pass">모두 통과</div></div>
+      <div class="meta">2026-12-01 09:30:40 &middot; 병렬 파이프라인 &middot; 그룹 1개 &middot; 5건</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">QA Native</div>
+      <div class="logo-sub">병렬 파이프라인</div>
+    </div>
+    <nav class="nav-section">
+      <div class="nav-label">그룹</div>
+      <ul style="list-style:none;"><li class="nav-item active" id="nav_all" data-nav="all">전체 (5)</li>
+<li class="nav-item" id="nav_tc_studio_demo" data-nav="tc_studio_demo"><span class="nav-dot pass"></span>tc_studio_demo<span class="nav-count">5/5</span></li>
+</ul>
+    </nav>
+  </aside>
+  <div class="main">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-num" style="color:var(--text);">5</div><div class="stat-lbl">전체</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--pass);">5</div><div class="stat-lbl">통과</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--fail);">0</div><div class="stat-lbl">실패</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--skip);">0</div><div class="stat-lbl">건너뜀</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--pass);">100.0%</div><div class="stat-lbl">통과율</div></div>
+    </div>
+    
+<section class="group-card" id="group_tc_studio_demo">
+  <div class="group-header pass" data-toggle-group="tc_studio_demo" style="cursor:pointer">
+    <div class="group-title-wrap">
+      <span class="group-chevron" id="gchv_tc_studio_demo">&#9654;</span>
+      <span class="group-dot pass"></span>
+      <span class="group-title">tc_studio_demo</span>
+      <span class="group-sub">5 / 5 통과</span>
+    </div>
+    <div class="group-right">
+      <span class="badge pass">통과</span>
+    </div>
+  </div>
+  <div class="group-body" id="gbody_tc_studio_demo" style="display:none">
+    <div class="filter-bar" id="fbar_tc_studio_demo">
+      <button class="fbtn active" data-filter="tc_studio_demo" data-filter-val="all">전체 (5)</button>
+      <button class="fbtn pass" data-filter="tc_studio_demo" data-filter-val="pass">통과 (5)</button>
+      <button class="fbtn fail" data-filter="tc_studio_demo" data-filter-val="fail">실패 (0)</button>
+      
+      <span class="pager" id="pager_tc_studio_demo"></span>
+    </div>
+    <div class="case-list" id="clist_tc_studio_demo"><div class="case-item pass" data-status="pass" data-toggle="tc_studio_demo_0">  <div class="case-header">    <span class="case-dot pass"></span>    <span class="case-title">이름 미입력 오류 표시</span>    <div class="case-right">            <span class="finder-badge">스마트파인더 개입</span>      <span class="case-status-txt pass">통과</span>      <span class="chevron" id="chv_tc_studio_demo_0">&#8250;</span>    </div>  </div>  <div class="case-detail" id="detail_tc_studio_demo_0">        <div class="detail-row"><span class="detail-label">사전 조건</span><span class="detail-val">새 페이지에서 시작한다.</span></div>    <div class="detail-row">      <span class="detail-label">스마트파인더</span>      <span class="detail-val">개입 1회</span>    </div>    <div class="detail-row">      <span class="detail-label">실행 절차</span>      <span class="detail-val"><ol class="steps-list"><li>이름을 비워 둔다</li><li>등록 버튼을 누른다</li></ol></span>    </div>    <div class="detail-row">      <span class="detail-label">기대 결과</span>      <span class="detail-val">이름 입력을 요구하는 오류 메시지가 표시된다.<br>&quot;이름을 입력하세요.&quot;</span>    </div>      </div></div><div class="case-item pass" data-status="pass" data-toggle="tc_studio_demo_1">  <div class="case-header">    <span class="case-dot pass"></span>    <span class="case-title">잘못된 이메일 형식 오류 표시</span>    <div class="case-right">            <span class="finder-badge">스마트파인더 개입</span>      <span class="case-status-txt pass">통과</span>      <span class="chevron" id="chv_tc_studio_demo_1">&#8250;</span>    </div>  </div>  <div class="case-detail" id="detail_tc_studio_demo_1">        <div class="detail-row"><span class="detail-label">사전 조건</span><span class="detail-val">새 페이지에서 시작한다.</span></div>    <div class="detail-row">      <span class="detail-label">스마트파인더</span>      <span class="detail-val">개입 1회</span>    </div>    <div class="detail-row">      <span class="detail-label">실행 절차</span>      <span class="detail-val"><ol class="steps-list"><li>이름에 &quot;테스터&quot;를 입력한다</li><li>이메일에 &quot;invalid&quot;를 입력한다</li><li>등록 버튼을 누른다</li></ol></span>    </div>    <div class="detail-row">      <span class="detail-label">기대 결과</span>      <span class="detail-val">이메일 형식 오류 메시지가 표시된다.<br>&quot;이메일 형식을 확인하세요.&quot;</span>    </div>      </div></div><div class="case-item pass" data-status="pass" data-toggle="tc_studio_demo_2">  <div class="case-header">    <span class="case-dot pass"></span>    <span class="case-title">약관 미동의 오류 표시</span>    <div class="case-right">            <span class="finder-badge">스마트파인더 개입</span>      <span class="case-status-txt pass">통과</span>      <span class="chevron" id="chv_tc_studio_demo_2">&#8250;</span>    </div>  </div>  <div class="case-detail" id="detail_tc_studio_demo_2">        <div class="detail-row"><span class="detail-label">사전 조건</span><span class="detail-val">새 페이지에서 시작한다.</span></div>    <div class="detail-row">      <span class="detail-label">스마트파인더</span>      <span class="detail-val">개입 1회</span>    </div>    <div class="detail-row">      <span class="detail-label">실행 절차</span>      <span class="detail-val"><ol class="steps-list"><li>이름에 &quot;테스터&quot;를 입력한다</li><li>이메일에 &quot;qa@example.test&quot;를 입력한다</li><li>약관 동의를 체크하지 않은 상태로 둔다</li><li>등록 버튼을 누른다</li></ol></span>    </div>    <div class="detail-row">      <span class="detail-label">기대 결과</span>      <span class="detail-val">약관 동의를 요구하는 오류 메시지가 표시된다.<br>&quot;약관에 동의하세요.&quot;</span>    </div>      </div></div><div class="case-item pass" data-status="pass" data-toggle="tc_studio_demo_3">  <div class="case-header">    <span class="case-dot pass"></span>    <span class="case-title">정상 회원 등록 완료 표시</span>    <div class="case-right">            <span class="finder-badge">스마트파인더 개입</span>      <span class="case-status-txt pass">통과</span>      <span class="chevron" id="chv_tc_studio_demo_3">&#8250;</span>    </div>  </div>  <div class="case-detail" id="detail_tc_studio_demo_3">        <div class="detail-row"><span class="detail-label">사전 조건</span><span class="detail-val">새 페이지에서 시작한다.</span></div>    <div class="detail-row">      <span class="detail-label">스마트파인더</span>      <span class="detail-val">개입 1회</span>    </div>    <div class="detail-row">      <span class="detail-label">실행 절차</span>      <span class="detail-val"><ol class="steps-list"><li>이름에 &quot;테스터&quot;를 입력한다</li><li>이메일에 &quot;qa@example.test&quot;를 입력한다</li><li>약관 동의를 체크한다</li><li>등록 버튼을 누른다</li></ol></span>    </div>    <div class="detail-row">      <span class="detail-label">기대 결과</span>      <span class="detail-val">등록 완료 메시지가 표시된다.<br>&quot;등록 완료: 테스터 (qa@example.test)&quot;</span>    </div>      </div></div><div class="case-item pass" data-status="pass" data-toggle="tc_studio_demo_4">  <div class="case-header">    <span class="case-dot pass"></span>    <span class="case-title">초기화 후 입력과 메시지 제거</span>    <div class="case-right">            <span class="finder-badge">스마트파인더 개입</span>      <span class="case-status-txt pass">통과</span>      <span class="chevron" id="chv_tc_studio_demo_4">&#8250;</span>    </div>  </div>  <div class="case-detail" id="detail_tc_studio_demo_4">        <div class="detail-row"><span class="detail-label">사전 조건</span><span class="detail-val">새 페이지에서 시작하며, 이름·이메일·약관 동의를 입력해 등록을 완료한 상태다.</span></div>    <div class="detail-row">      <span class="detail-label">스마트파인더</span>      <span class="detail-val">개입 1회</span>    </div>    <div class="detail-row">      <span class="detail-label">실행 절차</span>      <span class="detail-val"><ol class="steps-list"><li>초기화 버튼을 누른다</li></ol></span>    </div>    <div class="detail-row">      <span class="detail-label">기대 결과</span>      <span class="detail-val">이름과 이메일 입력값이 빈 값으로 바뀌고 약관 동의 체크가 해제되며 오류 메시지와 완료 메시지가 표시되지 않는 상태가 된다.</span>    </div>      </div></div></div>
+  </div>
+</section>
+  </div>
+</div>
+<script>
+var _gState = {};
+var PP = 20;
+
+function _gs(label) {
+  if (!_gState[label]) _gState[label] = {filter:'all', page:1, open:false};
+  return _gState[label];
+}
+
+function toggle(uid) {
+  var d=document.getElementById('detail_'+uid);
+  var c=document.getElementById('chv_'+uid);
+  if(d.style.display==='none'||!d.style.display){d.style.display='block';c.classList.add('open');}
+  else{d.style.display='none';c.classList.remove('open');}
+}
+
+function scrollToGroup(label) {
+  var el=document.getElementById('group_'+label);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+var _selectedNav = 'all';
+
+function selectNav(label) {
+  document.querySelectorAll('.nav-item').forEach(function(el){el.classList.remove('active');});
+  var navEl = document.getElementById('nav_'+label);
+  if(navEl) navEl.classList.add('active');
+  _selectedNav = label;
+  var cards = document.querySelectorAll('.group-card');
+  if(label === 'all') {
+    cards.forEach(function(card){
+      card.style.display = '';
+      var gl = card.id.replace('group_','');
+      var st = _gs(gl);
+      if(st.open) toggleGroup(gl);
+    });
+  } else {
+    cards.forEach(function(card){
+      var gl = card.id.replace('group_','');
+      if(gl === label) {
+        card.style.display = '';
+        var st = _gs(gl);
+        if(!st.open) toggleGroup(gl);
+        scrollToGroup(label);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+}
+
+function toggleGroup(label) {
+  var st=_gs(label); st.open=!st.open;
+  var body=document.getElementById('gbody_'+label);
+  var chv=document.getElementById('gchv_'+label);
+  if(st.open){body.style.display='block';chv.classList.add('open');applyFilter(label);}
+  else{body.style.display='none';chv.classList.remove('open');}
+}
+
+function setFilter(label, f) {
+  var st=_gs(label); st.filter=f; st.page=1;
+  applyFilter(label);
+}
+
+function setPage(label, p) {
+  var st=_gs(label); st.page=p;
+  applyFilter(label);
+}
+
+function applyFilter(label) {
+  var st=_gs(label);
+  var list=document.getElementById('clist_'+label);
+  var items=list.querySelectorAll('.case-item');
+  var visible=[];
+  items.forEach(function(el){
+    if(st.filter==='all'||el.dataset.status===st.filter){visible.push(el);el.style.display='';}
+    else{el.style.display='none';}
+  });
+  var total=visible.length;
+  var pages=Math.max(1,Math.ceil(total/PP));
+  st.page=Math.min(st.page,pages);
+  var start=(st.page-1)*PP;
+  visible.forEach(function(el,i){
+    el.style.display=(i>=start&&i<start+PP)?'':'none';
+  });
+  var bar=document.getElementById('fbar_'+label);
+  bar.querySelectorAll('.fbtn').forEach(function(btn){btn.classList.remove('active');});
+  bar.querySelectorAll('.fbtn').forEach(function(btn){
+    if(st.filter==='all'&&btn.textContent.startsWith('전체'))btn.classList.add('active');
+    if(st.filter==='pass'&&btn.textContent.startsWith('통과'))btn.classList.add('active');
+    if(st.filter==='fail'&&btn.textContent.startsWith('실패'))btn.classList.add('active');
+    if(st.filter==='skip'&&btn.textContent.startsWith('건너뜀'))btn.classList.add('active');
+  });
+  var pg=document.getElementById('pager_'+label);
+  if(pages>1){
+    pg.innerHTML='<button data-page-group="'+label+'" data-page-dir="prev"'+(st.page<=1?' disabled':'')+'>\u00ab</button>'
+      +'<span>'+st.page+' / '+pages+'</span>'
+      +'<button data-page-group="'+label+'" data-page-dir="next"'+(st.page>=pages?' disabled':'')+'>\u00bb</button>';
+  }else{pg.innerHTML='';}
+}
+
+// Lightbox
+function _openLb(src) {
+  var ov = document.getElementById('lb-overlay');
+  if (!ov) return;
+  document.getElementById('lb-img').src = src;
+  ov.classList.add('open');
+}
+
+// Event delegation
+document.addEventListener('click', function(e) {
+  var t;
+  // Lightbox close
+  t = e.target.closest('#lb-overlay');
+  if(t){t.classList.remove('open');return;}
+  // Screenshot lightbox open
+  t = e.target.closest('.screenshot-thumb');
+  if(t){_openLb(t.src);return;}
+  // Trace copy
+  t = e.target.closest('.trace-link');
+  if(t){
+    var p = t.getAttribute('data-trace-path');
+    var cmd = 'npx playwright show-trace ' + p;
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(cmd).then(function(){
+        t.innerHTML = '복사 완료';
+        setTimeout(function(){t.innerHTML='trace 명령 복사';},1600);
+      }).catch(function(){alert(cmd);});
+    } else { alert(cmd); }
+    return;
+  }
+  t = e.target.closest('[data-toggle]');
+  if(t){toggle(t.getAttribute('data-toggle'));return;}
+  t = e.target.closest('[data-toggle-group]');
+  if(t){toggleGroup(t.getAttribute('data-toggle-group'));return;}
+  t = e.target.closest('[data-filter]');
+  if(t){setFilter(t.getAttribute('data-filter'),t.getAttribute('data-filter-val'));return;}
+  t = e.target.closest('[data-nav]');
+  if(t){selectNav(t.getAttribute('data-nav'));return;}
+  t = e.target.closest('[data-page-group]');
+  if(t&&!t.disabled){
+    var gl=t.getAttribute('data-page-group');
+    var st=_gs(gl);
+    var dir=t.getAttribute('data-page-dir');
+    setPage(gl, dir==='prev'?st.page-1:st.page+1);
+  }
+});
+
+// Lightbox DOM 생성
+(function(){
+  var ov=document.createElement('div');
+  ov.id='lb-overlay';ov.className='lb-overlay';
+  var img=document.createElement('img');img.id='lb-img';
+  ov.appendChild(img);
+  if(document.body) document.body.appendChild(ov);
+  else document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(ov);});
+})();
+</script>
+</body>
+</html>

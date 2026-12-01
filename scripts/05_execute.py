@@ -25,9 +25,9 @@ from _paths import (
 )
 from _constants import DEFAULT_GENERATED_FILE, MAX_PYTEST_WORKERS
 from _pipeline_registry import Step  # P68: Step 상수 사용 — 문자열 리터럴 대신
-from result_parser import parse_results, parse_skip_messages, parse_durations, parse_failure_messages
+from result_parser import parse_finder_counts, parse_results, parse_skip_messages, parse_durations, parse_failure_messages
 from structured_log import slog
-from report_html import case_row as _case_row, build_report
+from report_html import case_for_result, case_row as _case_row, build_report
 
 TESTCASES_DIR = PROJECT_ROOT / "testcases"
 TRACES_DIR = PROJECT_ROOT / "tests" / "traces"
@@ -136,8 +136,10 @@ def _tc_sort_key(nodeid: str) -> int:
 def _build_rows_html(test_results: dict, test_cases: list, group_name: str,
                      skip_messages: dict | None = None,
                      durations: dict | None = None,
-                     meta_by_name: dict | None = None) -> str:
+                     meta_by_name: dict | None = None,
+                     finder_counts: dict | None = None) -> str:
     """테스트 결과와 케이스 메타데이터를 매칭하여 rows_html 생성."""
+    finder_counts = finder_counts or {}
     skip_messages = skip_messages or {}
     durations = durations or {}
     meta_by_name = meta_by_name or {}
@@ -158,6 +160,10 @@ def _build_rows_html(test_results: dict, test_cases: list, group_name: str,
             "video_path": meta.get("video_path", ""),
         }
 
+    if finder_counts:
+        test_cases = [case_for_result(test_cases, nodeid) for nodeid in
+                      sorted(test_results, key=_tc_sort_key)]
+
     if test_cases:
         group_outcome = "passed" if all(v == "passed" for v in test_results.values()) else "failed"
         test_items = sorted(test_results.items(), key=lambda x: _tc_sort_key(x[0]))
@@ -170,7 +176,8 @@ def _build_rows_html(test_results: dict, test_cases: list, group_name: str,
             if outcome == "skipped" and nodeid in skip_messages:
                 case = dict(case, skip_reason=skip_messages[nodeid])
             dur, arts = _get_artifacts(nodeid, outcome)
-            rows_html += _case_row(case, uid, outcome, duration=dur, artifacts=arts)
+            rows_html += _case_row(dict(case, smart_finder_count=finder_counts.get(nodeid)),
+                                   uid, outcome, duration=dur, artifacts=arts)
         # YAML 매핑 없는 추가 TC (예: 데모 TC) 렌더링
         for extra_idx, (nodeid, outcome) in enumerate(test_items[len(test_cases):]):
             uid = f"{group_name}_extra_{extra_idx}"
@@ -183,7 +190,8 @@ def _build_rows_html(test_results: dict, test_cases: list, group_name: str,
             if outcome == "skipped" and nodeid in skip_messages:
                 simple_case["skip_reason"] = skip_messages[nodeid]
             dur, arts = _get_artifacts(nodeid, outcome)
-            rows_html += _case_row(simple_case, uid, outcome, duration=dur, artifacts=arts)
+            rows_html += _case_row(dict(simple_case, smart_finder_count=finder_counts.get(nodeid)),
+                                   uid, outcome, duration=dur, artifacts=arts)
     else:
         for idx, (nodeid, outcome) in enumerate(sorted(test_results.items(), key=lambda x: _tc_sort_key(x[0]))):
             uid = f"{group_name}_{idx}"
@@ -196,7 +204,8 @@ def _build_rows_html(test_results: dict, test_cases: list, group_name: str,
             if outcome == "skipped" and nodeid in skip_messages:
                 simple_case["skip_reason"] = skip_messages[nodeid]
             dur, arts = _get_artifacts(nodeid, outcome)
-            rows_html += _case_row(simple_case, uid, outcome, duration=dur, artifacts=arts)
+            rows_html += _case_row(dict(simple_case, smart_finder_count=finder_counts.get(nodeid)),
+                                   uid, outcome, duration=dur, artifacts=arts)
 
     if not rows_html:
         rows_html = '<p class="empty-msg">케이스 정보 없음</p>'
@@ -239,7 +248,7 @@ def generate_report_from_state(state_path: Path) -> None:
     pytest_summary = report.get("summary", {})
 
     rows_html = _build_rows_html(test_results, test_cases, group_name, skip_messages,
-                                 durations=durations, meta_by_name=meta_by_name)
+                                 durations=durations, meta_by_name=meta_by_name, finder_counts=parse_finder_counts(report))
     passed = execution_result.get("passed", 0)
     failed = execution_result.get("failed", 0)
     g_skip_cnt = sum(1 for v in test_results.values() if v == "skipped")
@@ -501,7 +510,7 @@ def main():
         durations = parse_durations(report)
         meta_by_name = _scan_meta_files(run_id, invocation_id)
         rows_html = _build_rows_html(test_results, test_cases, group_name, skip_messages,
-                                     durations=durations, meta_by_name=meta_by_name)
+                                     durations=durations, meta_by_name=meta_by_name, finder_counts=parse_finder_counts(report))
         g_pass_cnt = sum(1 for v in test_results.values() if v == "passed")
         g_skip_cnt = sum(1 for v in test_results.values() if v == "skipped")
         g_total_cnt = len(test_results)

@@ -85,6 +85,17 @@ def _build_artifact_panel(uid: str, duration: dict | None, artifacts: dict) -> s
     return f'<div class="artifact-panel">{"".join(parts)}</div>'
 
 
+def case_for_result(cases: list, nodeid: str) -> dict:
+    """Resolve metadata by TC ID so a partial run cannot mark a neighboring case."""
+    filename, _, function = nodeid.partition("::")
+    stem = Path(filename.replace("\\", "/")).stem.lower().removeprefix("tc_")
+    for case in cases:
+        key = str(case.get("id") or "").lower().replace("-", "_").removeprefix("tc_")
+        if key and (stem == key or stem.startswith(key + "_")):
+            return case
+    return {"title": function or stem}
+
+
 def case_row(case: dict, uid: str, outcome,
              duration: dict | None = None,
              artifacts: dict | None = None) -> str:
@@ -101,6 +112,10 @@ def case_row(case: dict, uid: str, outcome,
     status_cls = _cls_map.get(outcome, "fail")
     badge_txt = _txt_map.get(outcome, "실패")
 
+    count = case.get("smart_finder_count")
+    measured = type(count) is int and count >= 0
+    finder_badge = '<span class="finder-badge">스마트파인더 개입</span>' if measured and count else ""
+    finder_text = f"개입 {count}회" if measured and count else ("미개입" if measured else "기록 없음")
     title = case.get("title", "제목 없음")
     precondition = case.get("precondition", "")
     steps = case.get("steps", [])
@@ -151,6 +166,7 @@ def case_row(case: dict, uid: str, outcome,
         f'    <span class="case-title">{_esc(title)}</span>'
         f'    <div class="case-right">'
         f'      {dur_html}'
+        f'      {finder_badge}'
         f'      <span class="case-status-txt {status_cls}">{badge_txt}</span>'
         f'      <span class="chevron" id="chv_{uid}">&#8250;</span>'
         f'    </div>'
@@ -158,6 +174,10 @@ def case_row(case: dict, uid: str, outcome,
         f'  <div class="case-detail" id="detail_{uid}">'
         f'    {skip_reason_html}'
         f'    {pre_html}'
+        f'    <div class="detail-row">'
+        f'      <span class="detail-label">스마트파인더</span>'
+        f'      <span class="detail-val">{finder_text}</span>'
+        f'    </div>'
         f'    <div class="detail-row">'
         f'      <span class="detail-label">실행 절차</span>'
         f'      <span class="detail-val"><ol class="steps-list">{steps_html}</ol></span>'
@@ -255,7 +275,8 @@ def report_css() -> str:
   .main>.topbar{padding:0 0 20px;align-items:flex-start;flex-wrap:wrap}
   .sidebar-logo{display:none}
   .meta{overflow-wrap:anywhere}
-  .case-right{flex-wrap:wrap}
+  .finder-badge{font-size:12px;color:#315a87;background:#edf4fb;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.case-right{flex-wrap:wrap}
   .group-title{overflow-wrap:anywhere}
   .filter-bar{flex-wrap:wrap;row-gap:8px}
   .overall-badge,.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--radius-badge);white-space:nowrap}
